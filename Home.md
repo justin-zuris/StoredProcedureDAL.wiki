@@ -1,7 +1,7 @@
 The StoredProcedureDAL is a special data access framework targeting shops that do all of their data access through Stored Procedures.
 
 ### Sample usage with strongly typed ResultSet classes:
-```csharp
+```cpp
 // The dataManager is a class that you override, one for each database you have. If you have 2 databases, you would have 2 implementations of DataManager.
 // This is a custom datamanager class that takes the connection string in the constructor.
 using (var dataManager = new SampleDataManager("Data Source=.;Initial Catalog=TestingForRob;Integrated Security=True;MultipleActiveResultSets=True"))
@@ -35,10 +35,10 @@ using (var dataManager = new SampleDataManager("Data Source=.;Initial Catalog=Te
 ```
 
 ### Sample usage with DataSet results:
-```csharp
+```cpp
 // The dataManager is a class that you override, one for each database you have. If you have 2 databases, you would have 2 implementations of DataManager.
 // This is a custom datamanager class that takes the connection string in the constructor.
-using (var dataManager = new SampleDataManager("Data Source=.;Initial Catalog=TestingForRob;Integrated Security=True;MultipleActiveResultSets=True"))
+using (var dataManager = new SampleDataManager(@"Data Source=.;Initial Catalog=TestingForRob;Integrated Security=True;MultipleActiveResultSets=True"))
 {
 	// The ICommandDataProvider is a database indepenant interface (no requirement on databases in contract). This is the one we use for ADO.Net database access.
 	// I have used a custom implmenetation of this class that calls special web services that make proc calls. It would take the results (serialized datasets) and make
