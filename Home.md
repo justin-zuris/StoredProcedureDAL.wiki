@@ -1,62 +1,9 @@
-The StoredProcedureDAL is a special data access framework targeting shops that do all of their data access through Stored Procedures.
+The StoredProcedureDAL is a special data access framework targeting development teams that do all of their data access through Stored Procedures. 
 
-### Sample usage with strongly typed ResultSet classes:
-```cpp
-// The dataManager is a class that you override, one for each database you have. If you have 2 databases, you would have 2 implementations of DataManager.
-// This is a custom datamanager class that takes the connection string in the constructor.
-using (var dataManager = new SampleDataManager("Data Source=.;Initial Catalog=TestingForRob;Integrated Security=True;MultipleActiveResultSets=True"))
-{
-	// The ICommandDataProvider is a database indepenant interface (no requirement on databases in contract). This is the one we use for ADO.Net database access.
-	// I have used a custom implmenetation of this class that calls special web services that make proc calls. It would take the results (serialized datasets) and make
-	// them work with the API. You could switch direct database or web service access by changing dependancy injection setup.
-	var cdp = new SampleCommandDataProvider(dataManager);
+### Why
+I've run into a number of customers with this requirement and decided to develop a framework targeting their chosen method of data access. Regardless of your opinion on this methodology, it's not always an option to throw away years worth of work on stored procedures and move to a more dynamic system. 
 
-	// The two results we are getting back in this call
-	var results1 = new List<FirstResultSetRecord>();
-	var results2 = new List<SecondResultSetRecord>();
+The primary thing that most frameworks lack is the ability to handle stored procedure features like custom table type parameters and multiple result sets. They also don't have a strongly typed mechanism for parameter input and rarely support output parameters. This framework supports most of those scenarios.
 
-	// create the command object and set any parameters through strongly typed properties
-	var multiResultSetCommand = new MultiResultSetTest(cdp);
-	multiResultSetCommand.Parameters.Id.Value = 112;
-
-	// execute into multiple lists (returns as out paramters)
-	multiResultSetCommand.ExecuteIntoLists(out results1, out results2);
-
-	foreach (var record in results1)
-	{
-		System.Console.WriteLine("First::" + record.Id);
-	}
-
-	foreach (var record in results2)
-	{
-		System.Console.WriteLine("Second::" + record.Id);
-	}
-}
-```
-
-### Sample usage with DataSet results:
-```cpp
-// The dataManager is a class that you override, one for each database you have. If you have 2 databases, you would have 2 implementations of DataManager.
-// This is a custom datamanager class that takes the connection string in the constructor.
-using (var dataManager = new SampleDataManager("Data Source=.;Initial Catalog=TestingForRob;Integrated Security=True;MultipleActiveResultSets=True"))
-{
-	// The ICommandDataProvider is a database indepenant interface (no requirement on databases in contract). This is the one we use for ADO.Net database access.
-	// I have used a custom implmenetation of this class that calls special web services that make proc calls. It would take the results (serialized datasets) and make
-	// them work with the API. You could switch direct database or web service access by changing dependancy injection setup.
-	var cdp = new SampleCommandDataProvider(dataManager);
-
-	// create the command object and set any parameters through strongly typed properties
-	var multiResultSetCommand = new MultiResultSetTest(cdp);
-	multiResultSetCommand.Parameters.Id.Value = 112;
-
-	// You can also execute into a dataSet
-	var dataSet = multiResultSetCommand.ExecuteIntoDataSet();
-	foreach (DataTable dt in dataSet.Tables)
-	{
-		foreach (DataRow row in dt.Rows)
-		{
-			System.Console.WriteLine("DataSet::" + dt.TableName + "::" + row[0]);
-		}
-	}
-}
-```
+### Code Generation
+The real special thing about this framework is the code generator that generates the command classes. While I haven't yet checked it into GitHub, the code generator for this framework is unique because it can actually generate classes for multiple result sets. I will add the code generator as a separate GitHub project in the future.
